@@ -36,8 +36,8 @@ def search_chunks(query:str, top_k: int = 5, ticker_filter: str = None, year_fil
         formatted_results.append({
             'score': round(hit.score, 4),
             'ticker': payload.get('ticker'),
-            'fiscal_year': payload.get('item_id'),
-            'item_id': payload.get('section_title'),
+            'fiscal_year': payload.get('fiscal_year'),
+            'item_id': payload.get('item_id'),
             'section_title': payload.get('section_title'),
             'text': payload.get('text')[:500] + '...' if len(payload.get("text", "")) > 500 else payload.get("text")            
         })

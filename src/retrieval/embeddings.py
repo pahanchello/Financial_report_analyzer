@@ -3,7 +3,7 @@ import requests
 from typing import List
 
 def get_embeddings_batch(texts: List[str]) -> List[List[float]]:
-    host = os.getenve("OLLAMA_HOST", 'http://localhost:11434')
+    host = os.getenv("OLLAMA_HOST", 'http://localhost:11434')
     model = os.getenv("EMBEDDING_MODEL", 'nomic-embed-text')
 
     response = requests.post(

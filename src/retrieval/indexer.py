@@ -47,19 +47,18 @@ def index_all_chunks():
             try:
                 dense_embeddings = get_embeddings_batch(texts)
             except Exception as e:
-                print(f"\n⚠️ Batch dense failed, falling back to single: {e}")
+                print(f"\nBatch dense failed, falling back to single: {e}")
                 dense_embeddings = [get_embedding(text) for text in texts]
             
             try:
                 sparse_embeddings = get_sparse_embeddings_batch(texts)
             except Exception as e:
-                print(f"\n⚠️ Batch sparse failed: {e}")
+                print(f"\nBatch sparse failed: {e}")
                 raise
             
             for j, chunk in enumerate(batch):
                 sparse_vec = sparse_embeddings[j]
                 
-                # Безопасное извлечение данных
                 if isinstance(sparse_vec, dict):
                     indices = sparse_vec["indices"]
                     values = sparse_vec["values"]
@@ -69,7 +68,6 @@ def index_all_chunks():
                     indices = ind.tolist() if hasattr(ind, 'tolist') else list(ind) if ind else []
                     values = val.tolist() if hasattr(val, 'tolist') else list(val) if val else []
                 
-                # ИСПРАВЛЕНИЕ: передаем словарь напрямую в vector, без VectorStruct
                 point = PointStruct(
                     id=chunk["chunk_id"],
                     vector={

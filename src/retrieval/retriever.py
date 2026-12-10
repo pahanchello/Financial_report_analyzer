@@ -1,6 +1,3 @@
-"""
-Модуль для hybrid search (dense + sparse) в Qdrant.
-"""
 import os
 from typing import List, Dict
 from dotenv import load_dotenv
@@ -15,10 +12,6 @@ from .vector_store import get_qdrant_client
 load_dotenv()
 
 def reciprocal_rank_fusion(results_list: List[List], k: int = 60) -> List[Dict]:
-    """
-    Объединяет результаты из нескольких поисков через Reciprocal Rank Fusion.
-    Формула: score = sum(1 / (k + rank_i))
-    """
     fused_scores = {}
     
     for results in results_list:
@@ -32,7 +25,6 @@ def reciprocal_rank_fusion(results_list: List[List], k: int = 60) -> List[Dict]:
                 }
             fused_scores[chunk_id]["score"] += 1 / (k + rank + 1)
     
-    # Сортируем по fused score
     sorted_results = sorted(
         fused_scores.values(),
         key=lambda x: x["score"],
@@ -70,10 +62,9 @@ def search_chunks(
     search_filter = Filter(must=must_conditions) if must_conditions else None
     
     if use_hybrid:
-        print(f"🔍 Hybrid search for: '{query}'")
+        print(f"Hybrid search for: '{query}'")
         
-        # 1. Dense search
-        print("   → Dense vector search...")
+        print("  Dense vector search...")
         dense_vector = get_embedding(query)
         dense_results = client.search(
             collection_name=collection_name,
@@ -83,11 +74,9 @@ def search_chunks(
             with_payload=True
         )
         
-        # 2. Sparse search (BM25 через fastembed)
         print("   → Sparse vector search (BM25)...")
         sparse_vector_dict = get_sparse_query_embedding(query)
         
-        # ИСПРАВЛЕНИЕ: используем NamedSparseVector для корректного поиска
         sparse_query_vector = NamedSparseVector(
             name="sparse",
             vector=SparseVector(
@@ -104,12 +93,10 @@ def search_chunks(
             with_payload=True
         )
         
-        # 3. Reciprocal Rank Fusion
         print("   → Fusing results...")
         fused = reciprocal_rank_fusion([dense_results, sparse_results])
         results = fused[:top_k]
         
-        # Форматируем
         formatted_results = []
         for item in results:
             hit = item["hit"]
@@ -126,8 +113,7 @@ def search_chunks(
         return formatted_results
         
     else:
-        # Dense only
-        print(f"🔍 Dense-only search for: '{query}'")
+        print(f" Dense-only search for: '{query}'")
         query_vector = get_embedding(query)
         
         results = client.search(
@@ -153,12 +139,8 @@ def search_chunks(
         return formatted_results
 
 def print_search_results(results: List[Dict]):
-
-    """
-    Красиво выводит результаты поиска в консоль.
-    """
     print("\n" + "="*80)
-    print(f"📊 НАЙДЕНО РЕЗУЛЬТАТОВ: {len(results)}")
+    print(f"RESULTS FOUND: {len(results)}")
     print("="*80)
     
     for i, res in enumerate(results, 1):
@@ -168,9 +150,6 @@ def print_search_results(results: List[Dict]):
         print("-" * 80)
 
 def main():
-    """
-    Тестируем hybrid search на реальных финансовых вопросах.
-    """
     test_queries = [
         {
             "query": "What was Apple's iPhone net sales in 2026?",
@@ -182,7 +161,7 @@ def main():
             "query": "What was Apple's iPhone net sales in 2026?",
             "ticker": "AAPL",
             "year": 2026,
-            "use_hybrid": False  # Для сравнения с dense-only
+            "use_hybrid": False  
         },
         {
             "query": "How did tariffs impact the supply chain?",
@@ -201,8 +180,8 @@ def main():
     
     for test in test_queries:
         print(f"\n{'='*80}")
-        print(f"❓ ЗАПРОС: '{test['query']}'")
-        print(f"   (Фильтр: {test['ticker']}, {test['year']}, Hybrid: {test['use_hybrid']})")
+        print(f"query: '{test['query']}'")
+        print(f"   (filter: {test['ticker']}, {test['year']}, Hybrid: {test['use_hybrid']})")
         print(f"{'='*80}")
             
         results = search_chunks(

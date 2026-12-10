@@ -6,7 +6,6 @@ from qdrant_client import QdrantClient
 load_dotenv()
 
 def test_ollama():
-    """Проверяет Ollama"""
     host = os.getenv("OLLAMA_HOST", "http://localhost:11434")
     print(f"\n Testing Ollama at {host}...")
     
@@ -45,7 +44,6 @@ def test_ollama():
 
 
 def test_qdrant():
-    """Проверяет Qdrant"""
     host = os.getenv("QDRANT_HOST", "localhost")
     port = int(os.getenv("QDRANT_PORT", 6333))
     print(f"\nTesting Qdrant at {host}:{port}...")

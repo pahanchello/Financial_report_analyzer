@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import List, Dict
 
 class FinancialChunker:
-    def __init__(self, chunk_size: int = 1500, chunk_overlap: int = 200):
+    def __init__(self, chunk_size: int = 2000, chunk_overlap: int = 40000):
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
     
@@ -45,6 +45,8 @@ class FinancialChunker:
     
     def chunk_sections(self, parsed_data: Dict) -> List[Dict]:
         chunks = []
+        ticker = parsed_data["metadata"]["ticker"]
+        fiscal_year = parsed_data["metadata"]["fiscal_year"]
         
         for section in parsed_data["sections"]:
             text = section["content"]
@@ -54,20 +56,22 @@ class FinancialChunker:
             text_chunks = self.chunk_text(text)
             
             for chunk_index, chunk_text in enumerate(text_chunks):
-                chunk_id = self.generate_chunk_id(
-                    parsed_data["metadata"]["ticker"],
-                    parsed_data["metadata"]["fiscal_year"],
-                    item_id,
-                    chunk_index
+                chunk_id = self.generate_chunk_id(ticker, fiscal_year, item_id, chunk_index)
+                
+                enriched_text = (
+                    f"Company: {ticker}\n"
+                    f"Fiscal Year: {fiscal_year}\n"
+                    f"Section: {section_title}\n\n"
+                    f"{chunk_text}"
                 )
                 
                 chunk = {
                     "chunk_id": chunk_id,
-                    "text": chunk_text,
-                    "char_count": len(chunk_text),
+                    "text": enriched_text, 
+                    "char_count": len(enriched_text),
                     "metadata": {
-                        "ticker": parsed_data["metadata"]["ticker"],
-                        "fiscal_year": parsed_data["metadata"]["fiscal_year"],
+                        "ticker": ticker,
+                        "fiscal_year": fiscal_year,
                         "period_end": parsed_data["metadata"]["period_end"],
                         "form_type": parsed_data["metadata"]["form_type"],
                         "item_id": item_id,
@@ -88,7 +92,7 @@ class FinancialChunker:
         with output_path.open("w", encoding="utf-8") as f:
             json.dump(chunks, f, ensure_ascii=False, indent=2)
         
-        print(f"Saved {len(chunks)} chunks to {output_path}")
+        print(f"Saved {len(chunks)} enriched chunks to {output_path}")
 
 
 def main():
@@ -135,7 +139,7 @@ def main():
         total_chunks += len(chunks)
     
     print(f"\n{'='*60}")
-    print(f"Total chunks created: {total_chunks}")
+    print(f"Total enriched chunks created: {total_chunks}")
     print(f"{'='*60}")
 
 

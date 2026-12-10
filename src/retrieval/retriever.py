@@ -60,7 +60,7 @@ def search_chunks(
         )    
     
     search_filter = Filter(must=must_conditions) if must_conditions else None
-    
+    search_limit = top_k * 2 if use_hybrid else top_k
     if use_hybrid:
         print(f"Hybrid search for: '{query}'")
         
@@ -70,8 +70,9 @@ def search_chunks(
             collection_name=collection_name,
             query_vector=("dense", dense_vector),
             query_filter=search_filter,
-            limit=top_k * 2,
-            with_payload=True
+            limit=search_limit
+            with_payload=True,
+            with_vectors = False
         )
         
         print("   → Sparse vector search (BM25)...")
@@ -90,7 +91,8 @@ def search_chunks(
             query_vector=sparse_query_vector,
             query_filter=search_filter,
             limit=top_k * 2,
-            with_payload=True
+            with_payload=True,
+            with vectors = False
         )
         
         print("   → Fusing results...")
@@ -107,7 +109,7 @@ def search_chunks(
                 "fiscal_year": payload.get("fiscal_year"),
                 "item_id": payload.get("item_id"),
                 "section_title": payload.get("section_title"),
-                "text": payload.get("text")[:500] + "..." if len(payload.get("text", "")) > 500 else payload.get("text")
+                "text": payload.get("text", "")
             })
         
         return formatted_results
@@ -121,7 +123,8 @@ def search_chunks(
             query_vector=("dense", query_vector),
             query_filter=search_filter,
             limit=top_k,
-            with_payload=True
+            with_payload=True,
+            with_vectors = False
         )
         
         formatted_results = []
@@ -133,7 +136,7 @@ def search_chunks(
                 "fiscal_year": payload.get("fiscal_year"),
                 "item_id": payload.get("item_id"),
                 "section_title": payload.get("section_title"),
-                "text": payload.get("text")[:500] + "..." if len(payload.get("text", "")) > 500 else payload.get("text")
+                "text": payload.get("text", "")
             })
         
         return formatted_results
@@ -146,7 +149,7 @@ def print_search_results(results: List[Dict]):
     for i, res in enumerate(results, 1):
         print(f"\n[{i}] Score: {res['score']:.4f} | Ticker: {res['ticker']} ({res['fiscal_year']}) | Item: {res['item_id']}")
         print(f"    Section: {res['section_title']}")
-        print(f"    Snippet: {res['text']}")
+        print(f"    Snippet: {res['text'][:300]}")
         print("-" * 80)
 
 def main():
@@ -171,25 +174,26 @@ def main():
         },
         {
             "query":"What are the main risks?",
-            "ticker_filter: ""AAPL",
-            "year_filter":2026,
+            "ticker": "AAPL",
+            "year":2026,
             "sentiment_filter":"negative",  
-            "top_k":5
+            "use_hybrid": True
         }
     ]
     
     for test in test_queries:
         print(f"\n{'='*80}")
-        print(f"query: '{test['query']}'")
+        print(f"QUERY: '{test['query']}'")
         print(f"   (filter: {test['ticker']}, {test['year']}, Hybrid: {test['use_hybrid']})")
         print(f"{'='*80}")
             
         results = search_chunks(
             query=test['query'],
             top_k=3,
-            ticker_filter=test['ticker'],
-            year_filter=test['year'],
-            use_hybrid=test['use_hybrid']
+            ticker_filter=test.get('ticker'),
+            year_filter=test.get('year'),
+            sentiment_filter=test.get('sentiment_filter'),
+            use_hybrid=test.get('use_hybrid', True)
         )
         
         print_search_results(results)

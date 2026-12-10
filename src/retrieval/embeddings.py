@@ -1,8 +1,3 @@
-"""
-Модуль для получения эмбеддингов.
-- Dense embeddings: через Ollama (nomic-embed-text)
-- Sparse embeddings: через fastembed (BM25)
-"""
 import os
 import requests
 from typing import List
@@ -11,17 +6,12 @@ from fastembed import SparseTextEmbedding
 _sparse_model = None
 
 def _get_sparse_model():
-    """Ленивая инициализация sparse модели"""
     global _sparse_model
     if _sparse_model is None:
-        print("📥 Initializing sparse embedding model (BM25)...")
+        print(" Initializing sparse embedding model (BM25)...")
         _sparse_model = SparseTextEmbedding(model_name="Qdrant/bm25")
-        print("✅ Sparse model ready")
+        print("Sparse model ready")
     return _sparse_model
-
-# ============================================================
-# DENSE EMBEDDINGS (через Ollama)
-# ============================================================
 
 def get_embeddings_batch(texts: List[str]) -> List[List[float]]:
     host = os.getenv("OLLAMA_HOST", "http://localhost:11434")
@@ -46,11 +36,6 @@ def get_embedding(text: str) -> List[float]:
     )
     response.raise_for_status()
     return response.json()["embedding"]
-
-# ============================================================
-# SPARSE EMBEDDINGS (через fastembed BM25)
-# ============================================================
-
 def get_sparse_embedding(text: str) -> dict:
     model = _get_sparse_model()
     sparse_vector = list(model.passage_embed([text]))[0]

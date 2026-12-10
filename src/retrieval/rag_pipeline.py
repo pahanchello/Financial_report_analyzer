@@ -51,14 +51,14 @@ Rules:
 def test_full_rag_pipeline():
     test_queries = [
         {
-            "query": "What was Apple's iPhone net sales in 2026?",
+            "query": "What was Apple's iPhone net sales in 2024?",
             "ticker": "AAPL",
-            "year": 2026
+            "year": 2024
         },
         {
             "query": "How did tariffs impact the supply chain?",
             "ticker": "AAPL",
-            "year": 2026
+            "year": 2024
         }
     ]
 
